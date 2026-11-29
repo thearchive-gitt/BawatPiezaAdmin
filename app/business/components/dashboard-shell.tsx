@@ -56,7 +56,9 @@ export function DashboardShell({
 }) {
   const navigation = role === "admin" ? adminNavigation : role === "site_assessor" ? siteAssessorNavigation : staffNavigation;
   const activeTabTitle =
-    activeTab === "devices"
+    activeTab === "hardware-testing"
+      ? "Hardware testing"
+      : activeTab === "devices"
       ? "Devices"
       : activeTab === "firmware"
         ? "Firmware"
@@ -120,7 +122,7 @@ export function DashboardShell({
               <>
                 <details
                   className="group"
-                  open={activeTab === "devices" || activeTab === "firmware" || activeTab === "mobile-updates"}
+                  open={activeTab === "devices" || activeTab === "firmware" || activeTab === "mobile-updates" || activeTab === "hardware-testing"}
                 >
                   <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium text-[#888] transition hover:bg-[#191919] hover:text-[#ff9a4d] [&::-webkit-details-marker]:hidden">
                     <span aria-hidden="true" className="w-4 text-center text-base">
@@ -136,6 +138,7 @@ export function DashboardShell({
                       { tab: "devices", label: "Devices", icon: "⌘" },
                       { tab: "firmware", label: "Firmware", icon: "↻" },
                       { tab: "mobile-updates", label: "Mobile app updates", icon: "⇧" },
+                      { tab: "hardware-testing", label: "Hardware testing", icon: "◷" },
                     ].map((item) => (
                       <Link
                         aria-current={activeTab === item.tab ? "page" : undefined}

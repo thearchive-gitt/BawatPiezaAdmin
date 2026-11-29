@@ -12,6 +12,8 @@ import { getActiveBusinessAccount } from "@/lib/business-auth";
 import type { DashboardTab } from "@/app/business/components/types";
 import { LoadingTile } from "@/app/business/components/loading-tile";
 import { SiteAssessorDashboard } from "@/app/business/components/site-assessor-dashboard";
+import { backendFetch } from "@/lib/backend-api";
+import type { HardwareTestSettings } from "@/app/business/components/types";
 
 type BusinessPageProps = {
   searchParams: Promise<{ tab?: string | string[] }>;
@@ -24,6 +26,7 @@ function getAdminTab(tab: string | string[] | undefined): DashboardTab {
     case "devices":
     case "firmware":
     case "mobile-updates":
+    case "hardware-testing":
     case "staff":
     case "customers":
     case "inventory":
@@ -93,6 +96,12 @@ async function BusinessContent({ searchParams }: BusinessPageProps) {
   if (account.role === "admin") {
     const activeTab = getAdminTab(requestedTab);
     const data = await getAdminDashboardData();
+    let hardwareTestSettings: HardwareTestSettings | undefined;
+    if (activeTab === "hardware-testing") {
+      const response = await backendFetch("/api/v1/admin/hardware-test-settings");
+      const body = (await response.json()) as { settings: HardwareTestSettings };
+      hardwareTestSettings = body.settings;
+    }
     return (
       <AdminDashboard
         {...dashboardProps}
@@ -100,6 +109,7 @@ async function BusinessContent({ searchParams }: BusinessPageProps) {
         data={data}
         role="admin"
         notifications={data.notifications}
+        hardwareTestSettings={hardwareTestSettings}
       />
     );
   }

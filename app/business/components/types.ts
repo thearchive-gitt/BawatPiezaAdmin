@@ -7,6 +7,7 @@ export type DashboardTab =
   | "devices"
   | "firmware"
   | "mobile-updates"
+  | "hardware-testing"
   | "staff"
   | "customers"
   | "inventory"
@@ -34,4 +35,12 @@ export type DashboardProps = {
   };
   role: BusinessRole;
   notifications: DashboardData["notifications"];
+  hardwareTestSettings?: HardwareTestSettings | null;
+};
+
+export type HardwareTestSettings = {
+  enabled: boolean;
+  simulated_at: string;
+  battery_percentage: number;
+  updated_at: string;
 };

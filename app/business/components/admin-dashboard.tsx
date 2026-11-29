@@ -17,9 +17,15 @@ import { SiteAssessmentsTab } from "./site-assessments-tab";
 import { GcashSetupTab } from "./gcash-setup-tab";
 import { SalesTab } from "./sales-tab";
 import { ProjectDeliveryTab } from "./project-delivery-tab";
-import type { DashboardProps, DashboardTab } from "./types";
+import { HardwareTestingTab } from "./hardware-testing-tab";
+import type { DashboardProps, DashboardTab, HardwareTestSettings } from "./types";
 
-function getAdminTabContent(tab: DashboardTab, data: DashboardData, fullName: string) {
+function getAdminTabContent(
+  tab: DashboardTab,
+  data: DashboardData,
+  fullName: string,
+  hardwareTestSettings?: HardwareTestSettings | null,
+) {
   const unreadNotifications = data.notifications.filter((notification) => !notification.read_at);
   const newAssessmentIds = unreadNotifications.flatMap((notification) =>
     notification.entity_type === "site_assessment" && notification.entity_id
@@ -52,6 +58,12 @@ function getAdminTabContent(tab: DashboardTab, data: DashboardData, fullName: st
     ),
     firmware: <FirmwareTab firmware={data.firmware} />,
     "mobile-updates": <MobileUpdatesTab updates={data.mobileAppUpdates} />,
+    "hardware-testing": hardwareTestSettings ? (
+      <HardwareTestingTab
+        key={hardwareTestSettings.updated_at}
+        settings={hardwareTestSettings}
+      />
+    ) : null,
     staff: (
       <StaffAccountsTab
         accounts={data.businessAccounts}
@@ -105,6 +117,7 @@ export function AdminDashboard({
   fullName,
   profile,
   notifications,
+  hardwareTestSettings,
 }: DashboardProps) {
   return (
     <DashboardShell
@@ -116,7 +129,7 @@ export function AdminDashboard({
       notifications={notifications}
     >
       <DataIssues issues={data.issues} />
-      {getAdminTabContent(activeTab, data, fullName)}
+      {getAdminTabContent(activeTab, data, fullName, hardwareTestSettings)}
     </DashboardShell>
   );
 }
