@@ -162,6 +162,7 @@ export type DashboardData = {
     orderCount: number;
     projectPayments: Array<{
       assessmentId: string;
+      paymentType: "downpayment" | "balance";
       quotationNo: string;
       organization: string;
       amount: number;
@@ -179,6 +180,9 @@ export type DashboardData = {
       projectTotal: number;
       downpaymentAmount: number | null;
       downpaymentStatus: "unpaid" | "pending" | "rejected" | "verified";
+      balancePaymentAmount: number | null;
+      balancePaymentStatus: "unpaid" | "pending" | "rejected" | "verified";
+      balancePaidAt: string | null;
       balanceRemaining: number;
       paymentReference: string | null;
       paidAt: string | null;

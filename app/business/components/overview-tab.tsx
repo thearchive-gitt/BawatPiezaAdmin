@@ -61,9 +61,9 @@ export function OverviewTab({ data, role }: OverviewTabProps) {
       projectTotal: null as number | null,
     })),
     ...filteredProjectPayments.map((payment) => ({
-      id: `assessment-${payment.assessmentId}`,
+      id: `assessment-${payment.assessmentId}-${payment.paymentType}`,
       created_at: payment.paidAt,
-      type: "Project downpayment",
+      type: payment.paymentType === "balance" ? "Project balance" : "Project downpayment",
       buyer: payment.organization,
       details: payment.quotationNo,
       payment: "GCash · verified",
@@ -110,7 +110,7 @@ export function OverviewTab({ data, role }: OverviewTabProps) {
   const paymentSplit = [
     { label: "COD", value: filteredOrders.filter((order) => order.paymentMethod === "Cash on delivery").length, color: "#f97316" },
     { label: "GCash orders", value: filteredOrders.filter((order) => order.paymentMethod === "GCash").length, color: "#72c7ed" },
-    { label: "Project downpayments", value: filteredProjectPayments.length, color: "#72d98d" },
+    { label: "Project payments", value: filteredProjectPayments.length, color: "#72d98d" },
   ];
   const paymentTotal = Math.max(paymentSplit.reduce((sum, item) => sum + item.value, 0), 1);
   let paymentSplitEnd = 0;
@@ -184,7 +184,7 @@ export function OverviewTab({ data, role }: OverviewTabProps) {
                       {revenueChange >= 0 ? "↑" : "↓"} {Math.abs(revenueChange).toFixed(2)}%
                     </span>
                   </div>
-                  <p className="mt-1 text-[11px] text-[#666]">Received from paid orders and verified project downpayments</p>
+                  <p className="mt-1 text-[11px] text-[#666]">Received from paid orders and verified project payments</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {(["7d", "30d", "90d", "1y"] as const).map((range) => (
@@ -238,7 +238,7 @@ export function OverviewTab({ data, role }: OverviewTabProps) {
 
             <div className="space-y-4">
             <Panel>
-              <PanelHeading title="Payment mix" description="Paid product orders and verified project downpayments." action={`${salesRows.length} total`} />
+              <PanelHeading title="Payment mix" description="Paid product orders and verified project payments." action={`${salesRows.length} total`} />
               <div className="flex items-center gap-5">
                 <div
                   className="grid h-32 w-32 shrink-0 place-items-center rounded-full"
@@ -306,7 +306,7 @@ export function OverviewTab({ data, role }: OverviewTabProps) {
           </Panel>
 
           <Panel className="order-5 mt-4">
-            <PanelHeading title="Sales tracking" description="Paid product orders and admin-verified project downpayments, filtered by date or month." action={`${salesRows.length} paid sales`} />
+            <PanelHeading title="Sales tracking" description="Paid product orders and admin-verified project payments, filtered by date or month." action={`${salesRows.length} paid sales`} />
             {salesRows.length === 0 ? <p className="text-sm text-[#888]">No verified payments match this filter.</p> : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[900px] text-left text-xs">
