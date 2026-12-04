@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import {
   createAppAnnouncement,
+  deleteAppAnnouncement,
   updateAppAnnouncementStatus,
   type AppAnnouncementActionState,
 } from "@/app/actions/app-announcements";
@@ -27,6 +28,8 @@ function AnnouncementStatusForm({
     buttonLabel = announcement.kind === "maintenance"
       ? "Mark maintenance complete"
       : "Mark announcement complete";
+  } else {
+    buttonLabel = "Remove schedule";
   }
 
   return (
@@ -46,6 +49,40 @@ function AnnouncementStatusForm({
   );
 }
 
+function AnnouncementDeleteForm({
+  announcement,
+}: {
+  announcement: AppAnnouncement;
+}) {
+  const [state, formAction, pending] = useActionState(
+    deleteAppAnnouncement,
+    initialState,
+  );
+
+  return (
+    <form
+      action={formAction}
+      className="mt-3"
+      onSubmit={(event) => {
+        if (!window.confirm("Delete this announcement from history? Notifications already delivered will remain in users' feeds.")) {
+          event.preventDefault();
+        }
+      }}
+    >
+      <input name="id" type="hidden" value={announcement.id} />
+      <button
+        className="rounded-lg border border-[#633333] px-3 py-2 text-xs font-semibold text-[#ff8585] transition hover:border-[#ff8585] disabled:opacity-50"
+        disabled={pending}
+        type="submit"
+      >
+        {pending ? "Deleting..." : "Delete from history"}
+      </button>
+      {state.error && <p className="mt-2 text-xs text-[#ff8585]" role="alert">{state.error}</p>}
+      {state.success && <p className="mt-2 text-xs text-[#72d98d]" role="status">{state.success}</p>}
+    </form>
+  );
+}
+
 export function AppAnnouncementsTab({
   announcements,
 }: {
@@ -58,7 +95,7 @@ export function AppAnnouncementsTab({
       <Panel>
         <PanelHeading
           title="App announcements"
-          description="Schedule maintenance that blocks the mobile app at its start time, or send update notices without blocking access."
+          description="Schedule maintenance or update announcements. Users receive heads-up and in-app notifications."
           action="Admin only"
         />
         <form
@@ -128,7 +165,7 @@ export function AppAnnouncementsTab({
       <Panel>
         <PanelHeading
           title="Announcement history"
-          description="Heads-up notifications are sent after scheduling. Maintenance blocks the app until you mark it complete."
+          description="Remove upcoming schedules or delete completed announcements from this history."
           action={`${announcements.length} announcement${announcements.length === 1 ? "" : "s"}`}
         />
         {announcements.length === 0 ? (
@@ -158,6 +195,9 @@ export function AppAnnouncementsTab({
                 )}
                 {announcement.status === "scheduled" && (
                   <AnnouncementStatusForm announcement={announcement} status="cancelled" />
+                )}
+                {(announcement.status === "completed" || announcement.status === "cancelled") && (
+                  <AnnouncementDeleteForm announcement={announcement} />
                 )}
               </article>
             ))}

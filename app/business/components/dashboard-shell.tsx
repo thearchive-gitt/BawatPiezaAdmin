@@ -13,7 +13,6 @@ const adminNavigation = [
   { tab: "customers", label: "User accounts", icon: "◎" },
   { tab: "concerns", label: "User concerns", icon: "✉" },
   { tab: "notifications", label: "Notifications", icon: "◉" },
-  { tab: "app-announcements", label: "App announcements", icon: "◷" },
   { tab: "maintenance", label: "Health & maintenance", icon: "⌁" },
 ] as const;
 
@@ -71,6 +70,8 @@ export function DashboardShell({
             ? "Customers"
             : activeTab === "notifications"
               ? "Notifications"
+              : activeTab === "app-announcements"
+                ? "App announcements"
               : activeTab === "site-assessments"
                 ? "Site assessments"
                 : activeTab === "project-delivery"
@@ -123,7 +124,7 @@ export function DashboardShell({
               <>
                 <details
                   className="group"
-                  open={activeTab === "devices" || activeTab === "firmware" || activeTab === "mobile-updates" || activeTab === "hardware-testing"}
+                  open={activeTab === "devices" || activeTab === "firmware" || activeTab === "mobile-updates" || activeTab === "hardware-testing" || activeTab === "app-announcements"}
                 >
                   <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium text-[#888] transition hover:bg-[#191919] hover:text-[#ff9a4d] [&::-webkit-details-marker]:hidden">
                     <span aria-hidden="true" className="w-4 text-center text-base">
@@ -140,6 +141,7 @@ export function DashboardShell({
                       { tab: "firmware", label: "Firmware", icon: "↻" },
                       { tab: "mobile-updates", label: "Mobile app updates", icon: "⇧" },
                       { tab: "hardware-testing", label: "Hardware testing", icon: "◷" },
+                      { tab: "app-announcements", label: "App announcements", icon: "◉" },
                     ].map((item) => (
                       <Link
                         aria-current={activeTab === item.tab ? "page" : undefined}

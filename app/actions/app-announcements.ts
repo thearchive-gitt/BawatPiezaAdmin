@@ -81,3 +81,24 @@ export async function updateAppAnnouncementStatus(
     };
   }
 }
+
+export async function deleteAppAnnouncement(
+  _previousState: AppAnnouncementActionState,
+  formData: FormData,
+): Promise<AppAnnouncementActionState> {
+  const id = String(formData.get("id") ?? "");
+  if (!id) return { error: "This announcement could not be deleted." };
+
+  try {
+    await backendFetch(
+      `/api/v1/admin/maintenance-announcements/${encodeURIComponent(id)}`,
+      { method: "DELETE" },
+    );
+    revalidatePath("/business");
+    return { success: "Announcement deleted from history." };
+  } catch (error) {
+    return {
+      error: error instanceof Error ? error.message : "Announcement could not be deleted.",
+    };
+  }
+}
