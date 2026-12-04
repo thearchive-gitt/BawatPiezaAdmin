@@ -13,6 +13,7 @@ const adminNavigation = [
   { tab: "customers", label: "User accounts", icon: "◎" },
   { tab: "concerns", label: "User concerns", icon: "✉" },
   { tab: "notifications", label: "Notifications", icon: "◉" },
+  { tab: "app-announcements", label: "App announcements", icon: "◷" },
   { tab: "maintenance", label: "Health & maintenance", icon: "⌁" },
 ] as const;
 

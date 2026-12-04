@@ -18,13 +18,15 @@ import { GcashSetupTab } from "./gcash-setup-tab";
 import { SalesTab } from "./sales-tab";
 import { ProjectDeliveryTab } from "./project-delivery-tab";
 import { HardwareTestingTab } from "./hardware-testing-tab";
-import type { DashboardProps, DashboardTab, HardwareTestSettings } from "./types";
+import { AppAnnouncementsTab } from "./app-announcements-tab";
+import type { AppAnnouncement, DashboardProps, DashboardTab, HardwareTestSettings } from "./types";
 
 function getAdminTabContent(
   tab: DashboardTab,
   data: DashboardData,
   fullName: string,
   hardwareTestSettings?: HardwareTestSettings | null,
+  appAnnouncements: AppAnnouncement[] = [],
 ) {
   const unreadNotifications = data.notifications.filter((notification) => !notification.read_at);
   const newAssessmentIds = unreadNotifications.flatMap((notification) =>
@@ -94,6 +96,7 @@ function getAdminTabContent(
         maintenanceCount={data.maintenanceHubCount}
       />
     ),
+    "app-announcements": <AppAnnouncementsTab announcements={appAnnouncements} />,
     notifications: <NotificationsPage notifications={data.notifications} role="admin" />,
     "site-assessments": (
       <SiteAssessmentsTab
@@ -118,6 +121,7 @@ export function AdminDashboard({
   profile,
   notifications,
   hardwareTestSettings,
+  appAnnouncements,
 }: DashboardProps) {
   return (
     <DashboardShell
@@ -129,7 +133,7 @@ export function AdminDashboard({
       notifications={notifications}
     >
       <DataIssues issues={data.issues} />
-      {getAdminTabContent(activeTab, data, fullName, hardwareTestSettings)}
+      {getAdminTabContent(activeTab, data, fullName, hardwareTestSettings, appAnnouncements)}
     </DashboardShell>
   );
 }

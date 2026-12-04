@@ -13,7 +13,7 @@ import type { DashboardTab } from "@/app/business/components/types";
 import { LoadingTile } from "@/app/business/components/loading-tile";
 import { SiteAssessorDashboard } from "@/app/business/components/site-assessor-dashboard";
 import { backendFetch } from "@/lib/backend-api";
-import type { HardwareTestSettings } from "@/app/business/components/types";
+import type { AppAnnouncement, HardwareTestSettings } from "@/app/business/components/types";
 
 type BusinessPageProps = {
   searchParams: Promise<{ tab?: string | string[] }>;
@@ -34,6 +34,7 @@ function getAdminTab(tab: string | string[] | undefined): DashboardTab {
     case "delivery-map":
     case "concerns":
     case "maintenance":
+    case "app-announcements":
     case "overview":
     case "notifications":
     case "site-assessments":
@@ -97,10 +98,16 @@ async function BusinessContent({ searchParams }: BusinessPageProps) {
     const activeTab = getAdminTab(requestedTab);
     const data = await getAdminDashboardData();
     let hardwareTestSettings: HardwareTestSettings | undefined;
+    let appAnnouncements: AppAnnouncement[] | undefined;
     if (activeTab === "hardware-testing") {
       const response = await backendFetch("/api/v1/admin/hardware-test-settings");
       const body = (await response.json()) as { settings: HardwareTestSettings };
       hardwareTestSettings = body.settings;
+    }
+    if (activeTab === "app-announcements") {
+      const response = await backendFetch("/api/v1/admin/maintenance-announcements");
+      const body = (await response.json()) as { announcements: AppAnnouncement[] };
+      appAnnouncements = body.announcements;
     }
     return (
       <AdminDashboard
@@ -110,6 +117,7 @@ async function BusinessContent({ searchParams }: BusinessPageProps) {
         role="admin"
         notifications={data.notifications}
         hardwareTestSettings={hardwareTestSettings}
+        appAnnouncements={appAnnouncements}
       />
     );
   }

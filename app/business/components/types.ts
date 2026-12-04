@@ -16,6 +16,7 @@ export type DashboardTab =
   | "delivery-map"
   | "concerns"
   | "maintenance"
+  | "app-announcements"
   | "notifications"
   | "site-assessments"
   | "project-delivery"
@@ -36,6 +37,19 @@ export type DashboardProps = {
   role: BusinessRole;
   notifications: DashboardData["notifications"];
   hardwareTestSettings?: HardwareTestSettings | null;
+  appAnnouncements?: AppAnnouncement[];
+};
+
+export type AppAnnouncement = {
+  id: string;
+  kind: "maintenance" | "update";
+  title: string;
+  message: string;
+  starts_at: string;
+  status: "scheduled" | "active" | "completed" | "cancelled";
+  created_at?: string;
+  completed_at?: string | null;
+  heads_up_sent_at?: string | null;
 };
 
 export type HardwareTestSettings = {
