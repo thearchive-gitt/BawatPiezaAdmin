@@ -1,7 +1,7 @@
-import Link from "next/link";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { ProfileDropdown } from "./profile-dropdown";
+import { BusinessNavigationLink } from "./business-navigation-link";
 import type { BusinessRole, DashboardTab } from "./types";
 import type { DashboardData } from "@/lib/dashboard-data";
 import { openBusinessNotification } from "@/app/actions/notifications";
@@ -80,8 +80,8 @@ export function DashboardShell({
                   ? "GCash setup"
             : navigation.find((item) => item.tab === activeTab)?.label ?? "Overview";
   const renderNavigationLink = (item: (typeof navigation)[number]) => (
-    <Link
-      aria-current={activeTab === item.tab ? "page" : undefined}
+    <BusinessNavigationLink
+      ariaCurrent={activeTab === item.tab ? "page" : undefined}
       className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium transition ${
         activeTab === item.tab
           ? "bg-[#2a1609] text-[#ff9a4d]"
@@ -94,7 +94,7 @@ export function DashboardShell({
         {item.icon}
       </span>
       {item.label}
-    </Link>
+    </BusinessNavigationLink>
   );
 
   return (
@@ -143,8 +143,8 @@ export function DashboardShell({
                       { tab: "hardware-testing", label: "Hardware testing", icon: "◷" },
                       { tab: "app-announcements", label: "App announcements", icon: "◉" },
                     ].map((item) => (
-                      <Link
-                        aria-current={activeTab === item.tab ? "page" : undefined}
+                      <BusinessNavigationLink
+                        ariaCurrent={activeTab === item.tab ? "page" : undefined}
                         className={`flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium transition ${
                           activeTab === item.tab
                             ? "bg-[#2a1609] text-[#ff9a4d]"
@@ -157,7 +157,7 @@ export function DashboardShell({
                           {item.icon}
                         </span>
                         {item.label}
-                      </Link>
+                      </BusinessNavigationLink>
                     ))}
                   </div>
                 </details>
@@ -183,8 +183,8 @@ export function DashboardShell({
                       { tab: "project-delivery", label: "Project delivery", icon: "⇢" },
                       { tab: "gcash-setup", label: "GCash setup", icon: "▣" },
                     ].map((item) => (
-                      <Link
-                        aria-current={activeTab === item.tab ? "page" : undefined}
+                      <BusinessNavigationLink
+                        ariaCurrent={activeTab === item.tab ? "page" : undefined}
                         className={`flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium transition ${
                           activeTab === item.tab
                             ? "bg-[#2a1609] text-[#ff9a4d]"
@@ -197,7 +197,7 @@ export function DashboardShell({
                           {item.icon}
                         </span>
                         {item.label}
-                      </Link>
+                      </BusinessNavigationLink>
                     ))}
                   </div>
                 </details>
@@ -266,9 +266,9 @@ export function DashboardShell({
                       </form>
                     );
                   })}
-                  <Link className="block border-t border-[#292929] px-4 py-3 text-center text-xs font-medium text-[#ff9a4d] hover:bg-[#21160e]" href="/business?tab=notifications">
+                  <BusinessNavigationLink className="block border-t border-[#292929] px-4 py-3 text-center text-xs font-medium text-[#ff9a4d] hover:bg-[#21160e]" href="/business?tab=notifications">
                     View all notifications
-                  </Link>
+                  </BusinessNavigationLink>
                 </div>
               </details>
               <ProfileDropdown
