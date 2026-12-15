@@ -2,11 +2,14 @@
 
 import {
   useActionState,
+  useEffect,
   useState,
   useSyncExternalStore,
 } from "react";
+import { useRouter } from "next/navigation";
 import {
   disableHardwareTestMode,
+  fetchHardwareTestSettings,
   saveHardwareTestSettings,
   type HardwareTestingActionState,
 } from "@/app/actions/hardware-testing";
@@ -33,6 +36,7 @@ export function HardwareTestingTab({
 }: {
   settings: HardwareTestSettings;
 }) {
+  const router = useRouter();
   const [state, formAction, pending] = useActionState(
     saveHardwareTestSettings,
     initialState,
@@ -41,11 +45,43 @@ export function HardwareTestingTab({
     disableHardwareTestMode,
     initialState,
   );
+  const [currentSettings, setCurrentSettings] = useState(settings);
+
+  useEffect(() => {
+    if (!currentSettings.enabled) return;
+    let active = true;
+    const refresh = async () => {
+      try {
+        const latestSettings = await fetchHardwareTestSettings();
+        if (!active) return;
+        if (
+          latestSettings.enabled !== currentSettings.enabled ||
+          latestSettings.updated_at !== currentSettings.updated_at
+        ) {
+          router.refresh();
+          return;
+        }
+        setCurrentSettings(latestSettings);
+      } catch (error) {
+        if (active) {
+          console.warn("[admin-test-mode] failed to refresh simulated battery", error);
+        }
+      }
+    };
+
+    void refresh();
+    const interval = setInterval(() => void refresh(), 2_000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, [currentSettings.enabled, currentSettings.updated_at, router]);
 
   return (
     <HardwareTestingFields
       key={settings.updated_at}
       settings={settings}
+      currentSettings={currentSettings}
       state={state}
       formAction={formAction}
       pending={pending}
@@ -58,6 +94,7 @@ export function HardwareTestingTab({
 
 function HardwareTestingFields({
   settings,
+  currentSettings,
   state,
   formAction,
   pending,
@@ -66,6 +103,7 @@ function HardwareTestingFields({
   removing,
 }: {
   settings: HardwareTestSettings;
+  currentSettings: HardwareTestSettings;
   state: HardwareTestingActionState;
   formAction: (formData: FormData) => void;
   pending: boolean;
@@ -97,9 +135,17 @@ function HardwareTestingFields({
       <Panel>
         <PanelHeading
           title="Hardware & software testing"
-          description="Set a simulated mobile-app clock and battery level. At 20% or below, linked hubs switch to Grid when available or shut down when Grid is unavailable."
-          action={settings.enabled ? "Test mode on" : "Test mode off"}
+          description="Set the simulated clock and starting battery level. Test charge then follows recorded footstep generation and room energy use."
+          action={currentSettings.enabled ? "Test mode on" : "Test mode off"}
         />
+        {currentSettings.enabled && (
+          <div className="mb-4 flex items-center justify-between rounded-xl border border-[#292929] bg-[#151515] px-4 py-3">
+            <span className="text-sm text-[#c8c6bd]">Current simulated battery</span>
+            <strong className="text-lg text-[#f0efe9]">
+              {currentSettings.battery_percentage.toFixed(9)}%
+            </strong>
+          </div>
+        )}
         <form action={formAction} className="grid gap-4 md:grid-cols-2">
           <label className="text-xs font-medium text-[#c8c6bd]">
             Test date and time (your local time)
@@ -113,7 +159,7 @@ function HardwareTestingFields({
             <input name="simulatedAt" type="hidden" value={simulatedAt} />
           </label>
           <label className="text-xs font-medium text-[#c8c6bd]">
-            Simulated battery level
+            Starting/reset battery percentage
             <span className="mt-1.5 flex items-center gap-2">
               <input
                 className="w-full rounded-lg border border-[#363636] bg-[#181818] px-3 py-2.5 text-sm text-[#f0efe9]"
@@ -122,7 +168,7 @@ function HardwareTestingFields({
                 min={0}
                 onChange={(event) => setBatteryPercentage(event.target.value)}
                 required
-                step="0.1"
+                step="0.000000001"
                 type="number"
                 value={batteryPercentage}
               />
@@ -142,12 +188,13 @@ function HardwareTestingFields({
           </label>
           <p className="text-xs leading-5 text-[#999] md:col-span-2">
             When enabled, the mobile dashboard starts from this local date and
-            time and advances like a clock. It uses the test battery percentage
-            instead of live telemetry. At 20% or below, linked hubs switch to
-            Grid when available or shut down to protect the battery when Grid
-            is unavailable. If Grid returns, the hub switches back to Grid.
-            Linked users are notified. Test values reaching 80% or 100% also
-            send matching mobile notifications.
+            time and advances like a clock. The value above resets the
+            simulated battery. It then increases from recorded dynamo/piezo
+            energy and decreases from measured room energy use. The model uses
+            a 768 Wh battery and 85% inverter efficiency. At 20% or below,
+            linked hubs switch to Grid when available or shut down when Grid
+            is unavailable. Test values reaching 80% or 100% still send
+            matching mobile notifications.
           </p>
           {state.error && (
             <p className="text-xs text-[#ff8585]" role="alert">
@@ -194,7 +241,7 @@ function HardwareTestingFields({
           </form>
         )}
         <p className="mt-4 text-[11px] text-[#777]">
-          Last changed: {new Date(settings.updated_at).toLocaleString()}
+          Test settings last saved: {new Date(settings.updated_at).toLocaleString()}
         </p>
       </Panel>
     </section>

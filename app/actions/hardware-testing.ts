@@ -3,12 +3,51 @@
 import { revalidatePath } from "next/cache";
 import { getActiveBusinessAccount } from "@/lib/business-auth";
 import { backendFetch } from "@/lib/backend-api";
+import type { HardwareTestSettings } from "@/app/business/components/types";
 
 export type HardwareTestingActionState = { error?: string; success?: string };
 
 function getText(formData: FormData, name: string) {
   const value = formData.get(name);
   return typeof value === "string" ? value.trim() : "";
+}
+
+export async function fetchHardwareTestSettings(): Promise<HardwareTestSettings> {
+  const account = await getActiveBusinessAccount();
+  if (account.role !== "admin") {
+    throw new Error("Only a business admin can view hardware test settings.");
+  }
+
+  const response = await backendFetch("/api/v1/admin/hardware-test-settings");
+  if (!response.ok) {
+    throw new Error(
+      `Hardware test settings request failed with status ${response.status}.`,
+    );
+  }
+  const body = (await response.json()) as {
+    settings?: Partial<HardwareTestSettings>;
+  };
+  const settings = body.settings;
+  if (
+    !settings ||
+    typeof settings.enabled !== "boolean" ||
+    typeof settings.simulated_at !== "string" ||
+    !Number.isFinite(Date.parse(settings.simulated_at)) ||
+    typeof settings.battery_percentage !== "number" ||
+    !Number.isFinite(settings.battery_percentage) ||
+    settings.battery_percentage < 0 ||
+    settings.battery_percentage > 100 ||
+    typeof settings.updated_at !== "string" ||
+    !Number.isFinite(Date.parse(settings.updated_at))
+  ) {
+    throw new Error("Hardware test settings response is invalid.");
+  }
+  return {
+    enabled: settings.enabled,
+    simulated_at: settings.simulated_at,
+    battery_percentage: settings.battery_percentage,
+    updated_at: settings.updated_at,
+  };
 }
 
 export async function saveHardwareTestSettings(
@@ -43,7 +82,7 @@ export async function saveHardwareTestSettings(
     revalidatePath("/business");
     return {
       success: enabled
-        ? "Test values saved. Linked hubs will read the test battery setting within a few seconds."
+        ? "Test start values saved. Battery charge now follows recorded footstep generation and room energy use."
         : "Hardware test mode is off. The mobile app will use live device values.",
     };
   } catch (error) {
